@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Flash Messages Area -->
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+      {% for message in messages %}
+        <div>{{ message }}</div>
+      {% endfor %}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h1 class="display-5 fw-bold">City Dashboard</h1>
+        <p class="text-muted">Upload your Airbnb data to analyze and predict prices.</p>
+    </div>
+    
+    <!-- UPLOAD & TRAIN SECTION -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">1. Upload Data</h5>
+                <form method="post" enctype="multipart/form-data" class="d-flex gap-2 mb-3">
+                    <input type="file" name="file" class="form-control" accept=".csv" required>
+                    <button class="btn btn-dark" type="submit">Upload</button>
+                </form>
+                
+                <hr>
+                
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">2. Update AI</h5>
+                    <form action="/train" method="post">
+                        {% if model_exists %}
+                            <button type="submit" class="btn btn-outline-success">
+                                ♻️ Retrain Model
+                            </button>
+                        {% else %}
+                            <button type="submit" class="btn btn-success">
+                                ▶ Train New Model
+                            </button>
+                        {% endif %}
+                    </form>
+                </div>
+                <small class="text-muted">Click this after uploading a new city file.</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DATA METRICS WITH ERROR HANDLING -->
+{% if metrics %}
+    <!-- Global Warning for Summary File -->
+    {% if metrics.avg_rating == 'N/A' %}
+    <div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
+        <div style="font-size: 1.5rem; margin-right: 15px;">⚠️</div>
+        <div>
+            <strong>Limited Data Detected:</strong> You appear to be using the "Summary" file. 
+            Charts involving <strong>Ratings, Amenities, and Reviews</strong> will not appear.
+            <br>
+            For full analytics, please download the <code>listings.csv.gz</code> (Detailed) file from Inside Airbnb.
+        </div>
+    </div>
+    {% endif %}
+
+<div class="row text-center mb-5">
+    <!-- Total Listings -->
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card p-4 shadow-sm h-100 border-0 bg-light">
+            <h6 class="text-muted text-uppercase small">Total Listings</h6>
+            <div class="display-6 fw-bold text-dark">{{ metrics.total_listings }}</div>
+        </div>
+    </div>
+
+    <!-- Avg Price -->
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card p-4 shadow-sm h-100 border-0 bg-light">
+            <h6 class="text-muted text-uppercase small">Avg Nightly Price</h6>
+            {% if metrics.avg_price > 0 %}
+                <div class="display-6 fw-bold text-primary">${{ metrics.avg_price }}</div>
+            {% else %}
+                <div class="text-danger fw-bold mt-2">Unavailable</div>
+                <small class="text-muted" style="font-size: 0.7rem;">'price' column missing or malformed</small>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Top Neighborhood -->
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card p-4 shadow-sm h-100 border-0 bg-light">
+            <h6 class="text-muted text-uppercase small">Top Neighborhood</h6>
+            {% if metrics.top_neighborhood != 'N/A' %}
+                <div class="fs-5 fw-bold text-dark mt-2">
+                    {{ metrics.top_neighborhood }}
+                </div>
+            {% else %}
+                <div class="text-danger fw-bold mt-2">Unavailable</div>
+                <small class="text-muted" style="font-size: 0.7rem;">'neighbourhood' column missing</small>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Avg Rating (Common Failure Point) -->
+    <div class="col-md-3 col-sm-6 mb-3">
+        <div class="card p-4 shadow-sm h-100 border-0 bg-light">
+            <h6 class="text-muted text-uppercase small">Avg Rating</h6>
+            {% if metrics.avg_rating != 'N/A' %}
+                <div class="display-6 fw-bold text-warning">
+                    {{ metrics.avg_rating }} 
+                </div>
+            {% else %}
+                <div class="text-danger fw-bold mt-2">Unavailable</div>
+                <small class="text-muted" style="font-size: 0.7rem;">
+                    Missing 'review_scores_rating'.<br>
+                    <strong>Requires Detailed File.</strong>
+                </small>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- NAVIGATION -->
+<div class="row justify-content-center">
+    <div class="col-md-4 mb-3">
+        <div class="card p-4 text-center h-100 border-danger shadow-sm">
+            <h3>📊</h3>
+            <h5>Market Analysis</h5>
+            <p class="text-muted small">View price distribution, room types, and maps.</p>
+            <a href="/analytics" class="btn btn-outline-danger w-100">View Charts</a>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card p-4 text-center h-100 border-primary shadow-sm">
+            <h3>🤖</h3>
+            <h5>Price Predictor</h5>
+            <p class="text-muted small">Use the AI model to estimate listing prices.</p>
+            <a href="/predict" class="btn btn-primary w-100">Predict Price</a>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<!-- EMPTY STATE -->
+<div class="row mt-5">
+    <div class="col-12 text-center py-5 bg-light rounded">
+        <h3 class="text-muted">No Data Loaded</h3>
+        <p>Please upload a CSV file (e.g., listings.csv from Inside Airbnb) to begin.</p>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

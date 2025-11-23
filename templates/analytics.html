@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Detailed Analytics</h2>
+<div class="row">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <div id="price_dist"></div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <div id="room_type"></div>
+        </div>
+    </div>
+</div>
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card p-3">
+            <div id="nbhd_price"></div>
+        </div>
+    </div>
+</div>
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card p-3">
+            <h4>Listing Locations</h4>
+            <div style="height: 500px;">
+                {{ map_html|safe }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // We use quotes to trick the editor, then JSON.parse to interpret the data
+    var priceData = JSON.parse('{{ price_dist | safe }}');
+    var roomData = JSON.parse('{{ room_type_plot | safe }}');
+    var nbhdData = JSON.parse('{{ neighborhood_plot | safe }}');
+
+    Plotly.newPlot('price_dist', priceData.data, priceData.layout);
+    Plotly.newPlot('room_type', roomData.data, roomData.layout);
+    Plotly.newPlot('nbhd_price', nbhdData.data, nbhdData.layout);
+</script>
+{% endblock %}

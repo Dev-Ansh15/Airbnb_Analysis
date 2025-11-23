@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <h3 class="text-center mb-4">AI Price Estimator</h3>
+            
+            {% if prediction %}
+            <div class="alert alert-success text-center">
+                <h4>Recommended Price: ${{ prediction }} / night</h4>
+            </div>
+            {% endif %}
+
+            <form method="POST">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label>Neighborhood</label>
+                        <select name="neighborhood" class="form-select">
+                            <option value="Downtown">Downtown / Center</option>
+                            <option value="Uptown">Uptown</option>
+                            <option value="Suburb">Outer City / Suburb</option>
+                        </select>
+                        <small class="text-muted">Select the closest match.</small>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label>Room Type</label>
+                        <select name="room_type" class="form-select">
+                            <option value="Entire home/apt">Entire home/apt</option>
+                            <option value="Private room">Private room</option>
+                            <option value="Shared room">Shared room</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label>Accommodates</label>
+                        <input type="number" name="accommodates" class="form-control" value="2">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label>Bedrooms</label>
+                        <input type="number" name="bedrooms" class="form-control" value="1">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label>Beds</label>
+                        <input type="number" name="beds" class="form-control" value="1">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label>Bathrooms</label>
+                        <input type="number" name="bathrooms" class="form-control" value="1">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label>Number of Reviews</label>
+                        <input type="number" name="number_of_reviews" class="form-control" value="10">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label>Expected Rating (0-5)</label>
+                        <input type="number" step="0.1" name="rating" class="form-control" value="4.8">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Predict Price</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
